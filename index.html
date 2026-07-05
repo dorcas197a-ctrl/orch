@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orquídeas del Ecuador | Executive Science UI</title>
+    
+    <!-- Google Fonts: Orbitron (Líneas Tech) e Inter (Tipografía Premium de Lectura) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Scripts Base -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="turn.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #02050a;
+            --bg-sidebar: #050b14;
+            --border-glow: rgba(0, 242, 254, 0.15);
+            --accent-cyan: #00f2fe;
+            --accent-blue: #005577;
+            --text-white: #ffffff; /* Blanco Puro */
+            --text-muted: #627b93;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at 60% 50%, #09152a 0%, var(--bg-main) 100%);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-muted);
+        }
+
+        /* --- CONTROL DE DISEÑO: PANEL LATERAL DE ÍNDICE --- */
+        #sidebar-index {
+            width: 290px;
+            height: 100vh;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-glow);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(0, 242, 254, 0.08);
+        }
+
+        .sidebar-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-white);
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: 2px;
+            line-height: 1.3;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6), 0 0 30px rgba(0, 242, 254, 0.2);
+        }
+
+        .sidebar-header p {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            color: var(--accent-cyan);
+            margin: 8px 0 0 0;
+            letter-spacing: 3px;
+        }
+
+        /* Lista de Índice Escaneable */
+        .index-menu {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .index-menu::-webkit-scrollbar { width: 4px; }
+        .index-menu::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.15); border-radius: 2px; }
+
+        .index-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .index-item:hover {
+            background: rgba(0, 242, 254, 0.04);
+            border-color: rgba(0, 242, 254, 0.1);
+        }
+
+        .index-item.active {
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.08) 0%, transparent 100%);
+            border-left: 3px solid var(--accent-cyan);
+            border-top-color: rgba(0, 242, 254, 0.05);
+            border-right-color: rgba(0, 242, 254, 0.05);
+            border-bottom-color: rgba(0, 242, 254, 0.05);
+        }
+
+        /* Micro-Miniatura del Índice */
+        .index-thumb-box {
+            width: 32px;
+            height: 42px;
+            background: #02050a;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-right: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .index-item.active .index-thumb-box {
+            border-color: var(--accent-cyan);
+        }
+
+        .index-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.6);
+        }
+
+        .index-item.active .index-thumb, .index-item:hover .index-thumb {
+            filter: brightness(1);
+        }
+
+        .index-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .index-meta {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.55rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .index-name {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .index-item.active .index-name {
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(0, 242, 254, 0.08);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- VISOR DE LIBRO MAXIMIZADO GIGANTE --- */
+        #viewport-container {
+            flex-grow: 1;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        #main-wrapper {
+            position: relative;
+            width: 94%;   /* Ocupa casi todo el ancho disponible */
+            height: 88vh; /* Ampliado al 88% de la pantalla vertical */
+        }
+
+        /* Esquineros HUD */
+        .ui-bracket {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: var(--accent-cyan);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 50;
+        }
+        .top-left { top: -6px; left: -6px; border-width: 2px 0 0 2px; }
+        .top-right { top: -6px; right: -6px; border-width: 2px 2px 0 0; }
+        .bottom-left { bottom: -6px; left: -6px; border-width: 0 0 2px 2px; }
+        .bottom-right { bottom: -6px; right: -6px; border-width: 0 2px 2px 0; }
+
+        #book-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        #book {
+            width: 100%;
+            height: 100%;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            background-color: #03060d;
+            border: 1px solid rgba(0, 242, 254, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Gradientes de sombra central del libro */
+        #book .odd { background-image: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 6%); }
+        #book .even { background-image: linear-gradient(to left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 6%); }
+
+        /* Imágenes sin paddings para proyección total */
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Flechas de navegación minimalistas */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(5, 11, 20, 0.7);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            color: var(--accent-cyan);
+            width: 45px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.3rem;
+            z-index: 110;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .nav-arrow:hover {
+            color: var(--text-white);
+            background: rgba(0, 242, 254, 0.15);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .arrow-left { left: -25px; border-radius: 4px 0 0 4px; }
+        .arrow-right { right: -25px; border-radius: 0 4px 4px 0; }
+
+        /* MULTI-PLATAFORMA RESPONSIVA */
+        @media (max-width: 1024px) {
+            #sidebar-index { width: 240px; }
+            .index-name { max-width: 130px; }
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #sidebar-index { width: 100vw; height: 75px; border-right: none; border-bottom: 1px solid var(--border-glow); }
+            .sidebar-header { padding: 12px 15px; }
+            .sidebar-header p, .sidebar-footer, .index-thumb-box { display: none; }
+            .index-menu { flex-direction: row; overflow-x: auto; overflow-y: hidden; height: auto; padding: 10px 15px; align-items: center; }
+            .index-item { padding: 6px 12px; }
+            .index-item.active { border-left: none; border-bottom: 2px solid var(--accent-cyan); }
+            #viewport-container { width: 100vw; height: calc(100vh - 75px); padding: 10px; }
+            #main-wrapper { width: 96%; height: 80vh; }
+            .nav-arrow { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- COMPONENTE: INDEX LATERAL INTEGRADO -->
+<aside id="sidebar-index">
+    <div class="sidebar-header">
+        <h1>ORQUÍDEAS DEL ECUADOR</h1>
+        <p>SISTEMA DE ARCHIVO CENTRAL</p>
+    </div>
+    
+    <div class="index-menu" id="index-menu">
+        <!-- Los elementos del índice se generan automáticamente por JavaScript abajo -->
+    </div>
+
+    <div class="sidebar-footer">
+        PÁG: <span id="current-page-num" style="color:var(--accent-cyan)">1</span> / <span id="total-pages-num">1</span>
+    </div>
+</aside>
+
+<!-- COMPONENTE: VISOR DE PÁGINAS GIGANTES -->
+<main id="viewport-container">
+    <div id="main-wrapper">
+        <div class="ui-bracket top-left"></div>
+        <div class="ui-bracket top-right"></div>
+        <div class="ui-bracket bottom-left"></div>
+        <div class="ui-bracket bottom-right"></div>
+
+        <button class="nav-arrow arrow-left" id="prev-btn">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <div id="book-container">
+            <div id="book">
+                <!-- Rutas corregidas con punto único estándar (.jpg) -->
+                <div class="page" data-name="Portada Principal"><img src="PORTADA.jpg" alt="Portada"></div>
+                <div class="page" data-name="Epidendrum"><img src="1_Epidendrum.jpg" alt="1"></div>
+                <div class="page" data-name="Brasilochis"><img src="2_Brasilochis.jpg" alt="2"></div>
+                <div class="page" data-name="Caucanea"><img src="3_Caucanea.jpg" alt="3"></div>
+                <div class="page" data-name="Cyrtochilum serratum"><img src="4_Cyrtochilum serratum.jpg" alt="4"></div>
+                <div class="page" data-name="Odontoglossum sp."><img src="5_Odontoglossum sp.jpg" alt="5"></div>
+                <div class="page" data-name="Oncidium abortivum"><img src="6_Oncidium abortivum.jpg" alt="6"></div>
+                <div class="page" data-name="Sobralia bimaculata"><img src="8_Sobralia bimaculata.jpg" alt="8"></div>
+                <div class="page" data-name="Cara de Mono"><img src="9_CARA DE MONO.jpg" alt="9"></div>
+                <div class="page" data-name="Cymbidium"><img src="10_CYMBIDIUM.jpg" alt="10"></div>
+                <div class="page" data-name="Flor de Mayo"><img src="11_FLOR DE MAYO.jpg" alt="11"></div>
+                <div class="page" data-name="Masdevallia"><img src="12_MASDEVALIA.jpg" alt="12"></div>
+                <div class="page" data-name="Maxillaria"><img src="13_MAXILARIA.jpg" alt="13"></div>
+                <div class="page" data-name="Stanhopea"><img src="14_stanhopea.jpg" alt="14"></div>
+                <div class="page" data-name="Brassia"><img src="15_Brassia.jpg" alt="15"></div>
+                <div class="page" data-name="Oncidium"><img src="16_Oncidium.jpg" alt="16"></div>
+                <div class="page" data-name="Pleurothallis sp."><img src="17_Pleurothallis sp.jpg" alt="17"></div>
+            </div>
+        </div>
+
+        <button class="nav-arrow arrow-right" id="next-btn">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</main>
+
+<script>
+    $(document).ready(function() {
+        var $book = $('#book');
+        var pageData = [];
+
+        // 1. EXTRAER INFORMACIÓN DE LAS IMÁGENES ANTES DE DAR PASO A TURN.JS
+        $book.children().each(function(index) {
+            var src = $(this).find('img').attr('src');
+            var name = $(this).data('name') || "Especie " + (index + 1);
+            pageData.push({ page: index + 1, src: src, name: name });
+        });
+
+        var totalPages = pageData.length;
+        $('#total-pages-num').text(totalPages);
+
+        // 2. CONSTRUCCIÓN AUTOMÁTICA DEL ÍNDICE LATERAL INTELIGENTE
+        pageData.forEach(function(item) {
+            var $item = $('<div>', { class: 'index-item', 'data-page': item.page });
+            
+            var $thumbBox = $('<div>', { class: 'index-thumb-box' });
+            var $img = $('<img>', { src: item.src, class: 'index-thumb' });
+            $thumbBox.append($img);
+
+            var $info = $('<div>', { class: 'index-info' });
+            var $meta = $('<span>', { class: 'index-meta' }).text("REG. 0" + item.page);
+            var $name = $('<span>', { class: 'index-name' }).text(item.item || item.name);
+            $info.append($meta).append($name);
+
+            $item.append($thumbBox).append($info);
+
+            $item.on('click', function() {
+                $book.turn('page', item.page);
+            });
+
+            $('#index-menu').append($item);
+        });
+
+        // 3. RESPONSIVE ENGINE INICIAL
+        var layoutMode = $(window).width() < 768 ? 'single' : 'double';
+
+        $book.turn({
+            width: $('#book-container').width(),
+            height: $('#book-container').height(),
+            autoCenter: true,
+            display: layoutMode,
+            acceleration: true,
+            gradients: true,
+            elevation: 60,
+            duration: 600,
+            when: {
+                turning: function(event, page, view) {
+                    updateUI(page);
+                }
+            }
+        });
+
+        updateUI(1);
+
+        // Controles de periféricos y clicks
+        $('#prev-btn').on('click', function() { $book.turn('previous'); });
+        $('#next-btn').on('click', function() { $book.turn('next'); });
+
+        $(document).on('keydown', function(e) {
+            if (e.keyCode == 37) $book.turn('previous');
+            if (e.keyCode == 39) $book.turn('next');
+        });
+
+        $(window).on('resize', function() { resizeBook(); });
+
+        // 4. ESCALADOR INTEGRAL EN TIEMPO REAL
+        function resizeBook() {
+            var width = $('#book-container').width();
+            var height = $('#book-container').height();
+            var currentMode = $(window).width() < 768 ? 'single' : 'double';
+            
+            if ($book.turn('display') !== currentMode) {
+                $book.turn('display', currentMode);
+            }
+            $book.turn('size', width, height);
+        }
+
+        // 5. CONTROLADOR INTERFAZ DE NAVEGACIÓN ACTIVA
+        function updateUI(page) {
+            $('#current-page-num').text(page);
+
+            // Apagar flechas si se llega al límite físico del documento
+            $('#prev-btn').css('opacity', page === 1 ? '0' : '1').css('pointer-events', page === 1 ? 'none' : 'auto');
+            $('#next-btn').css('opacity', page >= totalPages ? '0' : '1').css('pointer-events', page >= totalPages ? 'none' : 'auto');
+
+            // Marcar elemento activo del índice lateral
+            $('.index-item').removeClass('active');
+            var $activeItem = $('.index-item').filter(function() {
+                return $(this).data('page') === page;
+            }).addClass('active');
+
+            // Scroll automático suave hacia el elemento del índice seleccionado
+            if($activeItem.length) {
+                var container = $('#index-menu');
+                if($(window).width() < 768) {
+                    // Scroll horizontal en móviles
+                    var scrollLeft = $activeItem.position().left + container.scrollLeft() - (container.width() / 2) + ($activeItem.width() / 2);
+                    container.animate({ scrollLeft: scrollLeft }, 200);
+                } else {
+                    // Scroll vertical en computadoras
+                    var scrollTop = $activeItem.position().top + container.scrollTop() - (container.height() / 2) + ($activeItem.height() / 2);
+                    container.animate({ scrollTop: scrollTop }, 200);
+                }
+            }
+        }
+
+        setTimeout(resizeBook, 150);
+    });
+</script>
+</body>
+</html>
